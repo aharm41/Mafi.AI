@@ -54,6 +54,7 @@ async def start_game_api(
         mafiaCount=payload.mafiaCount,
         broadcastDest=payload.broadcastDest,
     )
+    
     try:
         params.validate()
     except ValueError as exc:

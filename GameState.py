@@ -143,6 +143,23 @@ class GameState:
 
     def getWinningRole(self) -> str:
         return self.winningRole
+    
+    
+    """
+    This function stores the game stats in a dictionary then returns it.
+    It is designed to be used after the game has ended to retrieve the stats of the game.
+    """
+    def retrieveGameStats(self) -> dict[str, str]:
+        return {
+            "Day Count": str(self.currentDay),
+            "Winning Role": self.winningRole,
+            "Alive Players": [str(player) for player in self.alivePlayers],
+            "Dead Players": [str(player) + ' (Day ' + str(day) + ')' for player, day in self.deadPlayers.items()],
+            "Innocents": [str(player) for player in self.innocents],
+            "Mafias": [str(player) for player in self.mafias],
+            "Sheriff": str(self.sheriff),
+            "Doctor": str(self.doctor),
+        }
 
 
 class PlayerNotFoundError(Exception):

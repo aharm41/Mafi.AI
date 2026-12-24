@@ -14,6 +14,8 @@ import os
 
 logger = logging.getLogger('game')
 
+LOG_CONVO = os.getenv('LOG_CONVO', 'False').lower() in ('true', '1', 't')
+
 TOKEN_MAX = 100000
 MODEL = "gpt-5.4-mini-2026-03-17"
 
@@ -104,7 +106,7 @@ class GPTPlayer(Player):
         return (response.output_text, None)
     
     async def castVote(self, alivePlayers: list[Player], convo: list[str]) -> Player:
-        logger.debug(f'GPT Player {self.getName()} was given this summary: ' + '\n'.join(convo))
+        if (LOG_CONVO): logger.debug(f'GPT Player {self.getName()} was given this summary: ' + '\n'.join(convo))
 
         input_message = self.makeInputMessage(self.vote_message, convo)
         
@@ -136,7 +138,7 @@ class GPTPlayer(Player):
 
     
     async def castSecondVote(self, votedPlayers: list[Player], convo: list[str]) -> Player:
-        logger.debug(f'GPT Player {self.getName()} was given this summary when casting second vote: ' + '\n'.join(convo))
+        if (LOG_CONVO): logger.debug(f'GPT Player {self.getName()} was given this summary when casting second vote: ' + '\n'.join(convo))
 
         input_message = self.makeInputMessage(self.second_vote_message, convo)
 
@@ -166,7 +168,7 @@ class GPTPlayer(Player):
     
     
     async def makeDefense(self, alivePlayers: list[Player], convo: list[str]) -> str:
-        logger.debug(f'GPT Player {self.getName()} was given this summary when making defense: ' + '\n '.join(convo))
+        if (LOG_CONVO): logger.debug(f'GPT Player {self.getName()} was given this summary when making defense: ' + '\n '.join(convo))
 
         input_addition = self.making_defense_message + '\n' + 'The alive players are: ' + ', '.join([player.getName() for player in alivePlayers]) + '\n'
         input_message = self.makeInputMessage(input_addition, convo)
@@ -211,8 +213,8 @@ class GPTPlayer(Player):
             
         logger.debug('Uh oh, GPTPlayer picked a non-innocent or dead player as target: ' + response.output_parsed.your_pick.name)
         raise ValueError('No player was picked as target by GPTPlayer')
-    
-    
+
+
     async def investigatePlayer(self, alivePlayers: list["Player"], convo: str) -> None:
         if self.role != Roles.PlayerRole.SHERIFF:
             raise ValueError("Only Sheriff can investigate players.")
@@ -241,6 +243,7 @@ class GPTPlayer(Player):
             
         logger.debug('Uh oh, GPTPlayer investigated a non-existent or dead player: ' + response.output_parsed.your_pick.name)
         raise ValueError('No player was investigated by GPTPlayer')
+
 
     async def getDoctorPick(self, alivePlayers: list["Player"], convo: str) -> "Player":
         if self.role != Roles.PlayerRole.DOCTOR:

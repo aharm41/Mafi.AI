@@ -6,6 +6,8 @@ from ClientRelay import ClientRelay
 logger = logging.getLogger('game')
 
 class WSPlayer(Player):
+    secretId = None
+    
     def __init__(self,
         name: str,
         number: int = 1,
@@ -25,6 +27,7 @@ class WSPlayer(Player):
 
         return (text, None)
 
+
     async def castVote(self, alivePlayers: list[Player], convo: str) -> Player:
         if self.clientRelay is None:
             raise ValueError('No ClientRelay is attached to the player')
@@ -38,6 +41,7 @@ class WSPlayer(Player):
             return None
 
         raise ValueError("No player with the given name was found.")
+        
         
     async def castSecondVote(self, votedPlayers: list[Player], convo: str) -> Player | None:
         if self.clientRelay is None:
@@ -113,3 +117,7 @@ class WSPlayer(Player):
 
     async def updatePrivSumm(self, summ: str) -> None:
         await self.clientRelay.send_message(summ)
+        
+        
+    def setSecretId(self, secretId: str) -> None:
+        self.secretId = secretId

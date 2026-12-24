@@ -8,6 +8,8 @@ from GameState import GameState
 from InputParams import InputParams
 from GPTProfiles import *
 
+import json
+import DatabaseConnector
 import logging
 import threading
 import random
@@ -87,12 +89,23 @@ class GameManager:
             elif playerRolesList[i] == PlayerRole.DOCTOR:
                 doctor = playerList[i]
 
-        for relay_dest, name in inputParams.humanPlayers.items():
+        for relay_dest, player in inputParams.humanPlayers.items():
+            playerDetails = json.loads(player)
+            
+            name = playerDetails["name"]
+            secretId = playerDetails["secretId"]
+            
+            if (name is None or secretId is None):
+                raise ValueError("Player details must include name and secretId")
+            
             next_player = WSPlayer(
                 name,
                 ind,
                 playerRolesList[ind]
             )
+            
+            next_player.setSecretId(secretId)
+            
             playerList.append(next_player)
             humanPlayerList.append(next_player)
             next_player.attach_frontend(ClientRelay(relay_dest))
@@ -231,6 +244,7 @@ class GameManager:
         votedPlayersConvo = (
             "These players have been voted by the village to be lynched: "
         )
+        
         for player in votedPlayers:
             votedPlayersConvo += f"{player.getName()}, "
         votedPlayersConvo += "they make their defense:"
@@ -260,13 +274,13 @@ class GameManager:
 
         self.convoManager.clearConvo()
 
+
     """
     Counts the votes from all the players currenttly alive.
     @param votes: should be an empty list when invoking the function.
     Then votes will be filled with a sorted list.
     @returns: dictionary that maps players to their vote count.
     """
-
     async def countVotes(self, votes: list[Player]) -> dict[Player, int]:
         alivePlayers = self.gameState.getAlivePlayers()
 
@@ -372,6 +386,7 @@ class GameManager:
         logger.debug("Initiating all players...")
         logger.debug(f"WS Players: {self.gameState.getWsPlayers()}")
         logger.debug(f"GPT Players: {self.gameState.getGptPlayers()}")
+        
         await self.initiateAllPlayers(
             self.gameState.getWsPlayers(), self.gameState.getGptPlayers()
         )
@@ -387,10 +402,13 @@ class GameManager:
             logger.debug(self.gameState)
 
         finalTokens = self.getFinalTokenUsage(self.gameState.getAllPlayers())
+        
         logger.info(f"Total token usage for this game: {finalTokens} tokens.")
 
         logger.info("Game is finished")
         logger.debug(f"Game state:\n {self.gameState}")
+
+        await DatabaseConnector.updateGameResults(self.gameState)
 
         for player in self.gameState.getGptPlayers():
             logger.debug(f"{player.getName()} had the following conversation history: ")
