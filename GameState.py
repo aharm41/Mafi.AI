@@ -1,5 +1,6 @@
 from Player import Player
 import logging
+import json
 
 logger = logging.getLogger('game')
 
@@ -160,6 +161,49 @@ class GameState:
             "Sheriff": str(self.sheriff),
             "Doctor": str(self.doctor),
         }
+
+class GameFinishedStats:
+    winning_role: str
+    player_count: int
+    
+    winning_human_player_roles: dict[Player, str]
+    losing_human_player_roles: dict[Player, str]
+    
+    death_days: dict[Player, int]
+    day_count: int
+    
+    def __init__(self, gameState: GameState):
+        self.winning_role = gameState.getWinningRole()
+        self.player_count = gameState.getPlayerCount()
+        
+        self.winning_human_player_roles = {}
+        self.losing_human_player_roles = {}
+        
+        for player in gameState.getAllPlayers():
+            if player.isHuman():
+                role = "Mafia" if player in gameState.getMafias() else "Innocent"
+                if role == self.winning_role:
+                    self.winning_human_player_roles[player] = role
+                else:
+                    self.losing_human_player_roles[player] = role
+                    
+                if player in gameState.deadPlayers:
+                    self.death_days[player] = gameState.deadPlayers[player]
+                else:
+                    self.death_days[player] = -1
+
+        self.day_count = gameState.getDay()
+
+    def toJson(self) -> str:
+        gameOverObject: dict[str, any] = {}
+        gameOverObject["winningRole"] = self.winning_role
+        gameOverObject["playerCount"] = self.player_count
+        gameOverObject["winningHumanRoles"] = self.winning_human_player_roles
+        gameOverObject["losingHumanRoles"] = self.losing_human_player_roles
+        gameOverObject["deathDays"] = self.death_days
+        gameOverObject["dayCount"] = self.day_count
+
+        return json.dumps(gameOverObject)
 
 
 class PlayerNotFoundError(Exception):

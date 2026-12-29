@@ -92,6 +92,11 @@ class Player:
         investigatedPlayer = random.choice(alivePlayers)
         logger.debug(f'I, the Sherrif, {self}, am about to investigate {investigatedPlayer}')
         return investigatedPlayer
+    
+    async def gameOverStats(self, stats: str) -> None:
+        self.privateSumm += stats + "\n"
+        
+        logger.error(f"Game Over Stats Received for non-WS player for {self.name}: {self.privateSumm}")
 
     async def updatePrivSumm(self, summ: str) -> None:
         self.privateSumm += summ + "\n"

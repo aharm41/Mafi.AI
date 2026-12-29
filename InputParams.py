@@ -4,9 +4,10 @@ from PlayerRoles import PlayerRole
 from GPTProfiles import PlayerType
 
 class InputParams():
-    def __init__(self, playerCount, humanPlayers: dict[str, str], playerTypes: list[PlayerType], mafiaCount = None, broadcastDest: str = None):
+    def __init__(self, playerCount, humanPlayers: dict[str, str], humanPlayerIds: dict[str, str], playerTypes: list[PlayerType], mafiaCount = None, broadcastDest: str = None):
         self.playerCount = playerCount
         self.humanPlayers = humanPlayers
+        self.humanPlayerIds = humanPlayerIds
         self.players = playerTypes
         self.mafiaCount = mafiaCount if mafiaCount is not None else max(1, playerCount // 4)
         self.doctorCount = 1

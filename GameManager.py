@@ -5,6 +5,7 @@ from Player import Player
 from GPTPlayer import GPTPlayer
 from ConvoManager import ConvoManager
 from GameState import GameState
+from GameState import GameFinishedStats
 from InputParams import InputParams
 from GPTProfiles import *
 
@@ -417,6 +418,11 @@ class GameManager:
         await self.sendGameOverMessages(
             self.gameState.getWsPlayers(), self.gameState.getWinningRole()
         )
+        
+        gameOverStats: GameFinishedStats = GameFinishedStats(self.gameState)
+        
+        return gameOverStats
+
 
     async def initConversation(self) -> None:
         await self.convoManager.addConvo("The villagers discuss who to lynch:")
@@ -562,6 +568,14 @@ class GameManager:
                         await players.updatePrivSumm(
                             "Game Over! The Innocents have won! Congratulations, you are a winner!\n"
                         )
+                        
+
+    async def sendGameFinisheStats(
+        self, frontEndPlayers: list[WSPlayer], gameFinishedStats: GameFinishedStats
+    ) -> None:
+        for player in frontEndPlayers:
+            await player.send_game_finished_stats(gameFinishedStats.toJson())
+
 
     def __str__(self):
         stringRep = f"GameManager with {self.gameState.getPlayerCount()} players, current day: {self.gameState.getDay()}\n"

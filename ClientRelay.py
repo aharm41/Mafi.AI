@@ -75,6 +75,9 @@ class ClientRelay:
                 return ""
             text = (response.get("text") or "").strip()
             return text if len(text) <= 200 else ""
+        
+    async def send_game_finished_stats(self, stats: str) -> None:
+        await self._publish({"type": "game_finished_stats", "stats": stats})
 
     async def ask_for_select(self, prompt: str, options: list[str]) -> str:
         async with self._lock:

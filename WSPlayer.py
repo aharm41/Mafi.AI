@@ -60,7 +60,6 @@ class WSPlayer(Player):
         raise ValueError("No player with the given name was found.")
 
 
-        
     async def makeDefense(self, alivePlayers: list[Player], convo: str) -> str:
         if self.clientRelay is None:
             raise ValueError('No ClientRelay is attached to the player')
@@ -68,6 +67,7 @@ class WSPlayer(Player):
         text = await self.clientRelay.ask_for_message('You are about to be lynched! Make your defense here...')
 
         return text
+    
     
     async def pickTarget(self, innocentPlayers: list["Player"], convo: str) -> "Player":
         if self.role != Roles.MAFIA:
@@ -83,6 +83,7 @@ class WSPlayer(Player):
 
         raise ValueError("No player with the given name was found.")
 
+
     async def getDoctorPick(self, alivePlayers: list["Player"], convo: str) -> "Player":
         if self.role != Roles.DOCTOR:
             raise ValueError("Only Doctor can pick a target.")
@@ -97,6 +98,7 @@ class WSPlayer(Player):
                 return player
 
         raise ValueError("No player with the given name was found.")
+    
     
     async def investigatePlayer(self, alivePlayers: list["Player"], convo: str) -> "Player":
         if self.role != Roles.SHERIFF:
@@ -117,6 +119,12 @@ class WSPlayer(Player):
 
     async def updatePrivSumm(self, summ: str) -> None:
         await self.clientRelay.send_message(summ)
+        
+        
+    async def gameOverStats(self, stats: str) -> None:
+        logger.debug(f"Game Over Stats for {self.name}: {self.privateSumm}")
+        
+        await self.clientRelay.send_game_finished_stats(stats)
         
         
     def setSecretId(self, secretId: str) -> None:
