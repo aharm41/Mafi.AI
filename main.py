@@ -3,6 +3,7 @@ import logging
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from multiprocessing import Process
 
 from GameLifecycle import run_game_and_cleanup
 from GameManager import GameManager
@@ -61,11 +62,20 @@ async def start_game_api(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     game_manager = GameManager(params)
-    background_tasks.add_task(
-        run_game_and_cleanup,
-        game_manager,
-        payload.gameId,
-    )
+    
+    p = Process(target=run_game_and_cleanup, args=(game_manager, payload.gameId))
+    
+    """
+    Increment the counter here to the cloud service.
+    """
+        
+    p.start()
+
+    """
+    Run a background task that periodically waits for the game to finish and then logs and 
+    decrement the cloud counter service.
+    """
+        
     return JSONResponse(
         {"status": "started", "game_id": payload.gameId},
         status_code=202,
